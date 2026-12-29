@@ -21,12 +21,15 @@ import {
   Landmark,
   Percent,
   Scale,
+  FolderArchive,
   Image as ImageIcon
 } from 'lucide-react';
 import { Invoice, Vendor, ActiveNavTab, InvoiceAttachment, Expense } from '../types';
 import { formatCurrency, formatDateToDisplay, downloadAttachment, downloadAllAttachments } from '../utils/formatters';
 import { DeleteConfirmModal } from './DeleteConfirmModal';
 import { AttachmentViewerModal } from './AttachmentViewerModal';
+import { CompanyPerformanceOverview } from './CompanyPerformanceOverview';
+import { BulkInvoiceDownloadModal } from './BulkInvoiceDownloadModal';
 import { storage } from '../services/storage';
 
 interface DashboardViewProps {
@@ -102,6 +105,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   // Attachment interactive modal & popover state
   const [attachmentModalInvoice, setAttachmentModalInvoice] = useState<Invoice | null>(null);
   const [activeAttachmentDropdownId, setActiveAttachmentDropdownId] = useState<string | null>(null);
+  const [isBulkDownloadOpen, setIsBulkDownloadOpen] = useState(false);
 
   // Close attachment dropdown when clicking outside
   useEffect(() => {
@@ -155,6 +159,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <Users className="w-4 h-4" />
             <span>Manage Vendors</span>
+          </button>
+          <button
+            id="dash-download-all-invoices-btn"
+            onClick={() => setIsBulkDownloadOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-sky-500/25 hover:bg-sky-500/35 active:bg-sky-500/45 text-sky-100 hover:text-white text-xs font-bold rounded-lg border border-sky-400/35 transition cursor-pointer"
+          >
+            <FolderArchive className="w-4 h-4 text-sky-300" />
+            <span>Download All Invoices</span>
           </button>
         </div>
       </div>
@@ -378,6 +390,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Multi-Company Invoice Analytics & Management Overview */}
+      <CompanyPerformanceOverview
+        invoices={safeInvoices}
+        vendors={safeVendors}
+        expenses={safeExpenses}
+        onViewInvoice={onViewInvoice}
+        onDownloadInvoice={onDownloadInvoice}
+        onEditInvoice={onEditInvoice}
+        onMarkAsPaid={onMarkAsPaid}
+      />
 
       {/* Reports & Accounting Module Hub Card */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white border border-indigo-900/50 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -820,6 +843,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           }}
         />
       )}
+
+      {/* Bulk Invoice Download (ZIP) Modal */}
+      <BulkInvoiceDownloadModal
+        isOpen={isBulkDownloadOpen}
+        invoices={safeInvoices}
+        vendors={safeVendors}
+        onClose={() => setIsBulkDownloadOpen(false)}
+        onShowToast={onShowToast}
+      />
     </div>
   );
 };
